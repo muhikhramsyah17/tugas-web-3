@@ -1,0 +1,156 @@
+{
+  "upbjjList": [
+    { "kode": "UT01", "nama": "UT Jabodetabek (Jakarta)" },
+    { "kode": "UT02", "nama": "UT Bandung (Jawa Barat)" },
+    { "kode": "UT03", "nama": "UT Semarang (Jawa Tengah)" },
+    { "kode": "UT04", "nama": "UT Surabaya (Jawa Timur)" }
+  ],
+  "kategoriList": {
+    "UT01": ["Buku Tulis", "Modul Pembelajaran", "Video Tutorial", "Soal Latihan"],
+    "UT02": ["Buku Tulis", "Modul Pembelajaran", "E-Book", "Soal Latihan"],
+    "UT03": ["Modul Pembelajaran", "Video Tutorial", "Workbook", "Soal Latihan"],
+    "UT04": ["Buku Tulis", "Video Tutorial", "Workbook", "Referensi Online"]
+  },
+  "pengirimanList": [
+    { "kode": "EXP001", "nama": "JNE Express" },
+    { "kode": "EXP002", "nama": "Pos Indonesia" },
+    { "kode": "EXP003", "nama": "TIKI" },
+    { "kode": "EXP004", "nama": "Grab Send" }
+  ],
+  "paket": [
+    {
+      "kode": "PKT001",
+      "nama": "Paket Starter",
+      "harga": 250000,
+      "items": [
+        { "kode": "STK001", "judul": "Modul Matematika Dasar", "qty": 1 },
+        { "kode": "STK003", "judul": "Soal Latihan Matematika", "qty": 2 }
+      ]
+    },
+    {
+      "kode": "PKT002",
+      "nama": "Paket Standard",
+      "harga": 500000,
+      "items": [
+        { "kode": "STK001", "judul": "Modul Matematika Dasar", "qty": 2 },
+        { "kode": "STK002", "judul": "Video Pembelajaran Aljabar", "qty": 1 },
+        { "kode": "STK003", "judul": "Soal Latihan Matematika", "qty": 3 }
+      ]
+    },
+    {
+      "kode": "PKT003",
+      "nama": "Paket Premium",
+      "harga": 1000000,
+      "items": [
+        { "kode": "STK001", "judul": "Modul Matematika Dasar", "qty": 3 },
+        { "kode": "STK002", "judul": "Video Pembelajaran Aljabar", "qty": 2 },
+        { "kode": "STK003", "judul": "Soal Latihan Matematika", "qty": 5 },
+        { "kode": "STK004", "judul": "E-Book Kalkulus", "qty": 1 }
+      ]
+    }
+  ],
+  "stok": [
+    {
+      "kode": "STK001",
+      "judul": "Modul Matematika Dasar",
+      "kategori": "Modul Pembelajaran",
+      "upbjj": "UT01",
+      "lokasiRak": "A-01-01",
+      "harga": 75000,
+      "qty": 50,
+      "safety": 20,
+      "catatanHTML": "<strong>Update:</strong> Edisi terbaru 2024"
+    },
+    {
+      "kode": "STK002",
+      "judul": "Video Pembelajaran Aljabar",
+      "kategori": "Video Tutorial",
+      "upbjj": "UT01",
+      "lokasiRak": "B-02-03",
+      "harga": 150000,
+      "qty": 5,
+      "safety": 10,
+      "catatanHTML": "<em>Format:</em> MP4 HD 1080p"
+    },
+    {
+      "kode": "STK003",
+      "judul": "Soal Latihan Matematika",
+      "kategori": "Soal Latihan",
+      "upbjj": "UT02",
+      "lokasiRak": "C-03-02",
+      "harga": 45000,
+      "qty": 100,
+      "safety": 30,
+      "catatanHTML": "<strong>Mencakup:</strong> 500+ soal dengan kunci jawaban"
+    },
+    {
+      "kode": "STK004",
+      "judul": "E-Book Kalkulus",
+      "kategori": "E-Book",
+      "upbjj": "UT02",
+      "lokasiRak": "D-01-05",
+      "harga": 120000,
+      "qty": 0,
+      "safety": 15,
+      "catatanHTML": "<span style='color:red;'>Stok habis, tunggu pengiriman minggu depan</span>"
+    },
+    {
+      "kode": "STK005",
+      "judul": "Workbook Bahasa Inggris",
+      "kategori": "Workbook",
+      "upbjj": "UT03",
+      "lokasiRak": "A-02-01",
+      "harga": 85000,
+      "qty": 12,
+      "safety": 25,
+      "catatanHTML": ""
+    },
+    {
+      "kode": "STK006",
+      "judul": "Referensi Online Fisika",
+      "kategori": "Referensi Online",
+      "upbjj": "UT04",
+      "lokasiRak": "E-01-03",
+      "harga": 200000,
+      "qty": 3,
+      "safety": 5,
+      "catatanHTML": "<strong>Akses:</strong> Link akses unlimited selama 1 tahun"
+    }
+  ],
+  "tracking": [
+    {
+      "nomorDO": "DO2024-001",
+      "nim": "523456789",
+      "nama": "Budi Santoso",
+      "ekspedisi": "EXP001",
+      "paket": "PKT001",
+      "totalHarga": 250000,
+      "tglKirim": "2024-11-25",
+      "status": [
+        {
+          "waktu": "2024-11-25T08:30:00",
+          "keterangan": "Paket diterima oleh pengiriman"
+        },
+        {
+          "waktu": "2024-11-26T10:15:00",
+          "keterangan": "Paket dalam perjalanan ke tujuan"
+        }
+      ]
+    },
+    {
+      "nomorDO": "DO2024-002",
+      "nim": "524567890",
+      "nama": "Siti Nurhaliza",
+      "ekspedisi": "EXP002",
+      "paket": "PKT002",
+      "totalHarga": 500000,
+      "tglKirim": "2024-11-26",
+      "status": [
+        {
+          "waktu": "2024-11-26T14:20:00",
+          "keterangan": "Paket diterima di gudang utama"
+        }
+      ]
+    }
+  ]
+}

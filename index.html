@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manajemen Stok Bahan Ajar UT | Tugas Praktik 3</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+          "Oxygen", "Ubuntu", "Cantarell", sans-serif;
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+        color: #e2e8f0;
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+
+      .app-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Header & Navigation */
+      .app-header {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        padding: 24px 32px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(10px);
+      }
+
+      .app-header h1 {
+        font-size: 28px;
+        margin-bottom: 16px;
+        font-weight: 700;
+        background: linear-gradient(
+          135deg,
+          #60a5fa 0%,
+          #3b82f6 50%,
+          #10b981 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .tab-navigation {
+        display: flex;
+        gap: 12px;
+      }
+
+      .tab-button {
+        padding: 10px 18px;
+        border: none;
+        background: rgba(148, 163, 184, 0.08);
+        color: #cbd5e1;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(148, 163, 184, 0.1);
+      }
+
+      .tab-button:hover {
+        background: rgba(148, 163, 184, 0.12);
+        border-color: rgba(148, 163, 184, 0.2);
+        transform: translateY(-2px);
+      }
+
+      .tab-button.active {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        font-weight: 600;
+        border-color: #2563eb;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+      }
+
+      /* Main Content */
+      .app-main {
+        flex: 1;
+        padding: 32px;
+      }
+
+      .tab-content {
+        animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Stock & Tracking Container */
+      .stock-container,
+      .tracking-container {
+        background: rgba(30, 41, 59, 0.8);
+        border-radius: 12px;
+        padding: 28px;
+        border: 1px solid rgba(148, 163, 184, 0.1);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+      }
+
+      .stock-header,
+      .tracking-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      }
+
+      .stock-header h2,
+      .tracking-header h2 {
+        font-size: 24px;
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 0;
+        font-weight: 700;
+      }
+
+      /* Buttons */
+      .btn {
+        padding: 10px 18px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 13px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        border: 1px solid #2563eb;
+      }
+
+      .btn-primary:hover {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        transform: translateY(-2px);
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        border: 1px solid #059669;
+      }
+
+      .btn-success:hover {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        transform: translateY(-2px);
+      }
+
+      .btn-danger {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        border: 1px solid #dc2626;
+      }
+
+      .btn-danger:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        box-shadow: 0 8px 20px rgba(220, 38, 38, 0.4);
+        transform: translateY(-2px);
+      }
+
+      .btn-warning {
+        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        color: white;
+        border: 1px solid #ea580c;
+      }
+
+      .btn-warning:hover {
+        background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+        box-shadow: 0 8px 20px rgba(234, 88, 12, 0.4);
+        transform: translateY(-2px);
+      }
+
+      .btn-info {
+        background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+        color: white;
+        border: 1px solid #0891b2;
+      }
+
+      .btn-info:hover {
+        background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+        box-shadow: 0 8px 20px rgba(8, 145, 178, 0.4);
+        transform: translateY(-2px);
+      }
+
+      .btn-secondary {
+        background: rgba(148, 163, 184, 0.1);
+        color: #cbd5e1;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(148, 163, 184, 0.15);
+        border-color: rgba(148, 163, 184, 0.3);
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 11px;
+      }
+
+      /* Form Section */
+      .form-section {
+        background: rgba(15, 23, 42, 0.4);
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 24px;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        border-left: 4px solid #3b82f6;
+      }
+
+      .form-section h3 {
+        margin-bottom: 18px;
+        color: #f1f5f9;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      form {
+        display: grid;
+        gap: 16px;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .form-group label {
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #cbd5e1;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        padding: 12px 14px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        background: rgba(15, 23, 42, 0.6);
+        color: #e2e8f0;
+        transition: all 0.2s;
+      }
+
+      .form-group input::placeholder,
+      .form-group textarea::placeholder {
+        color: rgba(203, 213, 225, 0.5);
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: #3b82f6;
+        background: rgba(15, 23, 42, 0.8);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+      }
+
+      .form-group textarea {
+        min-height: 100px;
+        resize: vertical;
+      }
+
+      .disabled-input {
+        background: rgba(148, 163, 184, 0.08) !important;
+        cursor: not-allowed;
+        color: #94a3b8 !important;
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      /* Filter Section */
+      .filter-section {
+        background: rgba(15, 23, 42, 0.4);
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 24px;
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        border-left: 4px solid #10b981;
+      }
+
+      .filter-section h3 {
+        margin-bottom: 16px;
+        color: #f1f5f9;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .filter-controls {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+        align-items: flex-end;
+      }
+
+      .filter-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .filter-group label {
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 12px;
+        color: #cbd5e1;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .filter-group select {
+        padding: 10px 12px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 8px;
+        font-size: 14px;
+        background: rgba(15, 23, 42, 0.6);
+        color: #e2e8f0;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .filter-group select:hover {
+        border-color: rgba(148, 163, 184, 0.3);
+      }
+
+      .filter-group select:focus {
+        outline: none;
+        border-color: #10b981;
+        background: rgba(15, 23, 42, 0.8);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+      }
+
+      .filter-group select:disabled {
+        background: rgba(148, 163, 184, 0.08);
+        cursor: not-allowed;
+        color: #94a3b8;
+      }
+
+      /* Stats */
+      .stats-info {
+        display: flex;
+        gap: 28px;
+        margin-bottom: 24px;
+        padding: 18px 22px;
+        background: rgba(59, 130, 246, 0.1);
+        border-radius: 10px;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        border-left: 4px solid #3b82f6;
+        flex-wrap: wrap;
+      }
+
+      .stats-info span {
+        font-size: 14px;
+        color: #cbd5e1;
+      }
+
+      .stats-info strong {
+        color: #60a5fa;
+        font-size: 15px;
+        margin-left: 6px;
+      }
+
+      /* Table */
+      .table-wrapper {
+        overflow-x: auto;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(148, 163, 184, 0.1);
+      }
+
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: rgba(30, 41, 59, 0.8);
+      }
+
+      .data-table thead {
+        background: linear-gradient(
+          135deg,
+          rgba(59, 130, 246, 0.2) 0%,
+          rgba(16, 185, 129, 0.2) 100%
+        );
+        color: #60a5fa;
+        border-bottom: 2px solid rgba(59, 130, 246, 0.3);
+      }
+
+      .data-table th {
+        padding: 16px 14px;
+        text-align: left;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: #a5f3fc;
+      }
+
+      .data-table td {
+        padding: 14px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.05);
+        color: #e2e8f0;
+        font-size: 14px;
+      }
+
+      .data-table tbody tr {
+        transition: all 0.2s;
+      }
+
+      .data-table tbody tr:hover {
+        background: rgba(59, 130, 246, 0.08);
+        border-left: 3px solid #3b82f6;
+      }
+
+      .text-right {
+        text-align: right;
+      }
+
+      .text-center {
+        text-align: center;
+      }
+
+      .no-data {
+        color: #94a3b8;
+        font-style: italic;
+        padding: 20px;
+      }
+
+      .action-cell {
+        display: flex;
+        gap: 8px;
+      }
+
+      /* Cell with Tooltip */
+      .cell-with-tooltip {
+        position: relative;
+        cursor: help;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #60a5fa;
+      }
+
+      .tooltip-indicator {
+        font-size: 13px;
+        opacity: 0.6;
+      }
+
+      .tooltip-box {
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+        background: rgba(15, 23, 42, 0.95);
+        color: #e2e8f0;
+        padding: 12px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        z-index: 1000;
+        white-space: normal;
+        width: 280px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        margin-bottom: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.1);
+      }
+
+      .tooltip-box::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 10px;
+        border: 6px solid transparent;
+        border-top-color: rgba(15, 23, 42, 0.95);
+      }
+
+      /* Status Badge */
+      .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .status-aman {
+        background: rgba(16, 185, 129, 0.2);
+        color: #6ee7b7;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+      }
+
+      .status-menipis {
+        background: rgba(249, 115, 22, 0.2);
+        color: #fed7aa;
+        border: 1px solid rgba(249, 115, 22, 0.3);
+      }
+
+      .status-kosong {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+      }
+
+      /* Tracking Tabs */
+      .tracking-tabs {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 28px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        padding-bottom: 16px;
+      }
+
+      .tracking-form-section,
+      .tracking-list-section {
+        animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .tracking-form-section h3,
+      .tracking-list-section h3 {
+        margin-bottom: 20px;
+        color: #f1f5f9;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .search-section {
+        margin-bottom: 26px;
+        background: rgba(15, 23, 42, 0.4);
+        border-radius: 10px;
+        padding: 20px;
+        border: 1px solid rgba(148, 163, 184, 0.1);
+      }
+
+      .search-box {
+        display: flex;
+        gap: 12px;
+      }
+
+      .search-box input {
+        flex: 1;
+        padding: 12px 14px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 8px;
+        font-size: 14px;
+        background: rgba(15, 23, 42, 0.6);
+        color: #e2e8f0;
+        transition: all 0.2s;
+      }
+
+      .search-box input::placeholder {
+        color: rgba(203, 213, 225, 0.5);
+      }
+
+      .search-box input:focus {
+        outline: none;
+        border-color: #06b6d4;
+        background: rgba(15, 23, 42, 0.8);
+        box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+      }
+
+      /* DO List */
+      .do-list {
+        display: grid;
+        gap: 18px;
+      }
+
+      .do-card {
+        border: 1px solid rgba(148, 163, 184, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: rgba(30, 41, 59, 0.6);
+      }
+
+      .do-card:hover {
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        border-color: rgba(59, 130, 246, 0.3);
+        transform: translateY(-4px);
+      }
+
+      .do-card-header {
+        background: linear-gradient(
+          135deg,
+          rgba(59, 130, 246, 0.15) 0%,
+          rgba(16, 185, 129, 0.15) 100%
+        );
+        color: #60a5fa;
+        padding: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+      }
+
+      .do-card-header h4 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+
+      .do-date {
+        font-size: 12px;
+        opacity: 0.7;
+        color: #cbd5e1;
+      }
+
+      .do-card-body {
+        padding: 18px;
+        background: rgba(15, 23, 42, 0.3);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.05);
+      }
+
+      .do-card-body p {
+        margin: 0;
+        font-size: 14px;
+        color: #cbd5e1;
+      }
+
+      .do-card-body strong {
+        color: #60a5fa;
+        font-weight: 600;
+      }
+
+      /* Tracking Status */
+      .tracking-status-section {
+        padding: 18px;
+      }
+
+      .tracking-status-section h5 {
+        margin-bottom: 14px;
+        color: #f1f5f9;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .status-timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding: 12px;
+        background: rgba(59, 130, 246, 0.05);
+        border-left: 3px solid #3b82f6;
+        border-radius: 6px;
+      }
+
+      .status-item {
+        display: flex;
+        gap: 12px;
+        padding-left: 20px;
+        position: relative;
+        font-size: 13px;
+      }
+
+      .status-item::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 5px;
+        width: 10px;
+        height: 10px;
+        background: #3b82f6;
+        border-radius: 50%;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      }
+
+      .status-time {
+        color: #60a5fa;
+        font-weight: 700;
+        min-width: 160px;
+      }
+
+      .status-text {
+        color: #cbd5e1;
+        flex: 1;
+      }
+
+      .add-status-form {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .add-status-form input {
+        flex: 1;
+        padding: 10px 12px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 6px;
+        font-size: 13px;
+        background: rgba(15, 23, 42, 0.6);
+        color: #e2e8f0;
+        transition: all 0.2s;
+      }
+
+      .add-status-form input:focus {
+        outline: none;
+        border-color: #3b82f6;
+        background: rgba(15, 23, 42, 0.8);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+      }
+
+      /* Package Info */
+      .package-info {
+        background: rgba(59, 130, 246, 0.1);
+        border-left: 4px solid #3b82f6;
+        padding: 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+      }
+
+      .package-item {
+        margin: 6px 0;
+        font-size: 14px;
+        color: #cbd5e1;
+      }
+
+      .package-item:first-child {
+        margin-top: 0;
+      }
+
+      .package-item:last-child {
+        margin-bottom: 0;
+      }
+
+      /* Modal */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+        animation: fadeInOverlay 0.2s ease-in-out;
+        backdrop-filter: blur(4px);
+      }
+
+      @keyframes fadeInOverlay {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .modal-content {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-radius: 12px;
+        padding: 32px;
+        max-width: 420px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(148, 163, 184, 0.1);
+        animation: slideInModal 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      @keyframes slideInModal {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .modal-content h3 {
+        margin-bottom: 16px;
+        color: #f87171;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .modal-content p {
+        margin-bottom: 24px;
+        color: #cbd5e1;
+        font-size: 14px;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 1024px) {
+        .app-main {
+          padding: 24px;
+        }
+
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+
+        .filter-controls {
+          grid-template-columns: 1fr;
+        }
+
+        .do-card-body {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .app-header h1 {
+          font-size: 22px;
+        }
+
+        .app-header {
+          padding: 18px 20px;
+        }
+
+        .app-main {
+          padding: 18px;
+        }
+
+        .stock-container,
+        .tracking-container {
+          padding: 18px;
+        }
+
+        .tab-navigation {
+          flex-wrap: wrap;
+        }
+
+        .data-table {
+          font-size: 12px;
+        }
+
+        .data-table th,
+        .data-table td {
+          padding: 10px 8px;
+        }
+
+        .stats-info {
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .search-box {
+          flex-direction: column;
+        }
+
+        .action-cell {
+          flex-direction: column;
+        }
+
+        .modal-content {
+          padding: 24px;
+          max-width: 90%;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .app-header h1 {
+          font-size: 18px;
+          margin-bottom: 12px;
+        }
+
+        .btn {
+          font-size: 11px;
+          padding: 8px 12px;
+        }
+
+        .data-table th,
+        .data-table td {
+          padding: 8px 6px;
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="app-container">
+      <header class="app-header">
+        <h1>📚 Manajemen Stok Bahan Ajar UT</h1>
+        <nav class="tab-navigation">
+          <button
+            @click="currentTab = 'stok'"
+            :class="{ active: currentTab === 'stok' }"
+            class="tab-button"
+          >
+            📦 Stok Bahan Ajar
+          </button>
+          <button
+            @click="currentTab = 'tracking'"
+            :class="{ active: currentTab === 'tracking' }"
+            class="tab-button"
+          >
+            🚚 Tracking Pengiriman
+          </button>
+        </nav>
+      </header>
+
+      <main class="app-main">
+        <section v-show="currentTab === 'stok'" class="tab-content">
+          <stock-table></stock-table>
+        </section>
+
+        <section v-show="currentTab === 'tracking'" class="tab-content">
+          <do-tracking></do-tracking>
+        </section>
+      </main>
+
+      <app-modal></app-modal>
+    </div>
+
+    <!-- Template: Stock Table -->
+    <script type="text/x-template" id="tpl-stock">
+      <div class="stock-container">
+          <div class="stock-header">
+              <h2>📋 Data Stok Bahan Ajar</h2>
+              <button @click="openAddForm" class="btn btn-primary">+ Tambah Stok</button>
+          </div>
+
+          <!-- Form Tambah/Edit -->
+          <div v-if="showForm" class="form-section">
+              <h3>{{ formMode === 'add' ? 'Tambah' : 'Edit' }} Stok Bahan Ajar</h3>
+              <form @submit.prevent="submitForm" @keyup.enter="submitForm">
+                  <div class="form-group">
+                      <label>Kode Stok:</label>
+                      <input v-model="formData.kode" type="text" placeholder="Cth: STK001" required>
+                  </div>
+                  <div class="form-group">
+                      <label>Judul Bahan Ajar:</label>
+                      <input v-model="formData.judul" type="text" placeholder="Masukkan judul" required>
+                  </div>
+                  <div class="form-row">
+                      <div class="form-group">
+                          <label>UT - Daerah:</label>
+                          <select v-model="formData.upbjj" @change="resetKategori" required>
+                              <option value="">-- Pilih UT-Daerah --</option>
+                              <option v-for="upbjj in upbjjList" :key="upbjj.kode" :value="upbjj.kode">
+                                  {{ upbjj.nama }}
+                              </option>
+                          </select>
+                      </div>
+                      <div class="form-group">
+                          <label>Kategori:</label>
+                          <select v-model="formData.kategori" :disabled="!formData.upbjj" required>
+                              <option value="">-- Pilih Kategori --</option>
+                              <option v-for="kat in filteredKategori" :key="kat" :value="kat">
+                                  {{ kat }}
+                              </option>
+                          </select>
+                      </div>
+                  </div>
+                  <div class="form-row">
+                      <div class="form-group">
+                          <label>Lokasi Rak:</label>
+                          <input v-model="formData.lokasiRak" type="text" placeholder="Cth: A-01-01" required>
+                      </div>
+                      <div class="form-group">
+                          <label>Harga (Rp):</label>
+                          <input v-model.number="formData.harga" type="number" placeholder="0" required>
+                      </div>
+                  </div>
+                  <div class="form-row">
+                      <div class="form-group">
+                          <label>Jumlah (buah):</label>
+                          <input v-model.number="formData.qty" type="number" placeholder="0" required>
+                      </div>
+                      <div class="form-group">
+                          <label>Safety Stock (buah):</label>
+                          <input v-model.number="formData.safety" type="number" placeholder="0" required>
+                      </div>
+                  </div>
+                  <div class="form-group">
+                      <label>Catatan HTML:</label>
+                      <textarea v-model="formData.catatanHTML" placeholder="Catatan khusus (gunakan HTML)"></textarea>
+                  </div>
+                  <div class="form-actions">
+                      <button type="submit" class="btn btn-success">{{ formMode === 'add' ? 'Tambah' : 'Perbarui' }}</button>
+                      <button type="button" @click="closeForm" class="btn btn-secondary">Batal</button>
+                  </div>
+              </form>
+          </div>
+
+          <!-- Filter Section -->
+          <div class="filter-section">
+              <h3>🔍 Filter Data</h3>
+              <div class="filter-controls">
+                  <div class="filter-group">
+                      <label>UT - Daerah:</label>
+                      <select v-model="filters.upbjj">
+                          <option value="">-- Semua UPBJJ --</option>
+                          <option v-for="upbjj in upbjjList" :key="upbjj.kode" :value="upbjj.kode">
+                              {{ upbjj.nama }}
+                          </option>
+                      </select>
+                  </div>
+                  <div class="filter-group">
+                      <label>Kategori:</label>
+                      <select v-model="filters.kategori" :disabled="!filters.upbjj">
+                          <option value="">-- Semua Kategori --</option>
+                          <option v-for="kat in filteredKategoriList" :key="kat" :value="kat">
+                              {{ kat }}
+                          </option>
+                      </select>
+                  </div>
+                  <div class="filter-group">
+                      <label>Status Stok:</label>
+                      <select v-model="filters.status">
+                          <option value="">-- Semua Status --</option>
+                          <option value="menipis">Menipis (qty &lt; safety)</option>
+                          <option value="kosong">Kosong (qty = 0)</option>
+                          <option value="aman">Aman (qty ≥ safety)</option>
+                      </select>
+                  </div>
+                  <div class="filter-group">
+                      <label>Sort By:</label>
+                      <select v-model="sortBy">
+                          <option value="judul">Judul (A-Z)</option>
+                          <option value="harga">Harga (Rendah-Tinggi)</option>
+                          <option value="qty">Qty (Banyak-Sedikit)</option>
+                      </select>
+                  </div>
+                  <button @click="resetFilters" class="btn btn-warning">⟲ Reset Filter</button>
+              </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="stats-info">
+              <span>📊 Total Data: <strong>{{ filteredAndSortedData.length }}</strong></span>
+              <span>📦 Total Stok: <strong>{{ totalQty }}</strong> buah</span>
+              <span>💰 Total Harga: <strong>{{ formatRupiah(totalHarga) }}</strong></span>
+          </div>
+
+          <!-- Table -->
+          <div class="table-wrapper">
+              <table class="data-table">
+                  <thead>
+                      <tr>
+                          <th>#</th>
+                          <th>Kode</th>
+                          <th>Judul</th>
+                          <th>Kategori</th>
+                          <th>UPBJJ</th>
+                          <th>Rak</th>
+                          <th>Harga</th>
+                          <th>Qty</th>
+                          <th>Safety</th>
+                          <th>Status</th>
+                          <th>Aksi</th>
+                      </tr>
+                  </thead>
+                  <tbody>
+                      <tr v-if="filteredAndSortedData.length === 0">
+                          <td colspan="11" class="text-center no-data">Tidak ada data stok.</td>
+                      </tr>
+                      <tr v-for="(item, idx) in filteredAndSortedData" :key="item.kode"
+                          @mouseenter="hoveredRow = item.kode"
+                          @mouseleave="hoveredRow = null"
+                          class="data-row">
+                          <td>{{ idx + 1 }}</td>
+                          <td>{{ item.kode }}</td>
+                          <td class="cell-with-tooltip" :title="stripHTML(item.catatanHTML)">
+                              {{ item.judul }}
+                              <span v-if="item.catatanHTML" class="tooltip-indicator">ℹ️</span>
+                              <div v-if="hoveredRow === item.kode && item.catatanHTML" class="tooltip-box">
+                                  <div v-html="item.catatanHTML"></div>
+                              </div>
+                          </td>
+                          <td>{{ item.kategori }}</td>
+                          <td>{{ item.upbjj }}</td>
+                          <td>{{ item.lokasiRak }}</td>
+                          <td class="text-right">{{ formatRupiah(item.harga) }}</td>
+                          <td class="text-right">{{ item.qty }} buah</td>
+                          <td class="text-right">{{ item.safety }} buah</td>
+                          <td>
+                              <status-badge :status="getStockStatus(item)"></status-badge>
+                          </td>
+                          <td class="action-cell">
+                              <button @click="editStok(item)" class="btn btn-sm btn-info">Edit</button>
+                              <button @click="deleteStok(item)" class="btn btn-sm btn-danger">Hapus</button>
+                          </td>
+                      </tr>
+                  </tbody>
+              </table>
+          </div>
+      </div>
+    </script>
+
+    <!-- Template: Status Badge -->
+    <script type="text/x-template" id="tpl-status">
+      <span :class="['status-badge', `status-${status.toLowerCase()}`]">
+          {{ status }}
+      </span>
+    </script>
+
+    <!-- Template: DO Tracking -->
+    <script type="text/x-template" id="tpl-tracking">
+      <div class="tracking-container">
+          <div class="tracking-header">
+              <h2>🚚 Tracking Pengiriman (DO)</h2>
+          </div>
+
+          <!-- Tab Navigation -->
+          <div class="tracking-tabs">
+              <button
+                  @click="trackingTab = 'form'"
+                  :class="{ active: trackingTab === 'form' }"
+                  class="tab-button">
+                  ➕ Tambah DO Baru
+              </button>
+              <button
+                  @click="trackingTab = 'list'"
+                  :class="{ active: trackingTab === 'list' }"
+                  class="tab-button">
+                  📋 Daftar DO
+              </button>
+          </div>
+
+          <!-- Form Tambah DO -->
+          <section v-show="trackingTab === 'form'" class="tracking-form-section">
+              <h3>Form Tambah Delivery Order</h3>
+              <form @submit.prevent="submitDO" @keyup.enter="submitDO">
+                  <div class="form-row">
+                      <div class="form-group">
+                          <label>Nomor DO (Otomatis):</label>
+                          <input v-model="doForm.nomorDO" type="text" disabled class="disabled-input">
+                      </div>
+                      <div class="form-group">
+                          <label>NIM:</label>
+                          <input v-model="doForm.nim" type="text" placeholder="Cth: 523456789" required>
+                      </div>
+                  </div>
+
+                  <div class="form-row">
+                      <div class="form-group">
+                          <label>Nama Penerima:</label>
+                          <input v-model="doForm.nama" type="text" placeholder="Masukkan nama" required>
+                      </div>
+                      <div class="form-group">
+                          <label>Ekspedisi:</label>
+                          <select v-model="doForm.ekspedisi" required>
+                              <option value="">-- Pilih Ekspedisi --</option>
+                              <option v-for="exp in pengirimanList" :key="exp.kode" :value="exp.kode">
+                                  {{ exp.nama }}
+                              </option>
+                          </select>
+                      </div>
+                  </div>
+
+                  <div class="form-row">
+                      <div class="form-group">
+                          <label>Paket:</label>
+                          <select v-model="doForm.paket" @change="updatePaketInfo" required>
+                              <option value="">-- Pilih Paket --</option>
+                              <option v-for="p in paket" :key="p.kode" :value="p.kode">
+                                  {{ p.nama }} ({{ formatRupiah(p.harga) }})
+                              </option>
+                          </select>
+                      </div>
+                      <div class="form-group">
+                          <label>Total Harga (Otomatis):</label>
+                          <input v-model="doForm.totalHarga" type="text" disabled class="disabled-input">
+                      </div>
+                  </div>
+
+                  <div class="form-group" v-if="doForm.paket">
+                      <label>Isi Paket:</label>
+                      <div class="package-info">
+                          <p v-for="item in currentPackageItems" :key="item.kode" class="package-item">
+                              📚 {{ item.judul }} × {{ item.qty }} buah
+                          </p>
+                      </div>
+                  </div>
+
+                  <div class="form-row">
+                      <div class="form-group">
+                          <label>Tanggal Pengiriman:</label>
+                          <input v-model="doForm.tglKirim" type="date" required>
+                      </div>
+                  </div>
+
+                  <div class="form-actions">
+                      <button type="submit" class="btn btn-success">Buat DO</button>
+                      <button type="button" @click="resetDOForm" class="btn btn-secondary">Reset</button>
+                  </div>
+              </form>
+          </section>
+
+          <!-- Pencarian & Daftar DO -->
+          <section v-show="trackingTab === 'list'" class="tracking-list-section">
+              <div class="search-section">
+                  <h3>Cari Pengiriman</h3>
+                  <div class="search-box">
+                      <input
+                          v-model="searchQuery"
+                          @keyup.enter="searchDO"
+                          @keyup.esc="resetSearch"
+                          type="text"
+                          placeholder="Cari Nomor DO atau NIM (tekan Enter untuk cari, ESC untuk reset)">
+                      <button @click="searchDO" class="btn btn-info">🔍 Cari</button>
+                      <button @click="resetSearch" class="btn btn-warning">⟲ Reset</button>
+                  </div>
+              </div>
+
+              <div class="do-list">
+                  <div v-if="filteredDOList.length === 0" class="no-data">
+                      Tidak ada data pengiriman.
+                  </div>
+
+                  <div v-for="do_item in filteredDOList" :key="do_item.nomorDO" class="do-card">
+                      <div class="do-card-header">
+                          <h4>{{ do_item.nomorDO }}</h4>
+                          <span class="do-date">{{ formatDate(do_item.tglKirim) }}</span>
+                      </div>
+                      <div class="do-card-body">
+                          <p><strong>NIM:</strong> {{ do_item.nim }}</p>
+                          <p><strong>Nama:</strong> {{ do_item.nama }}</p>
+                          <p><strong>Ekspedisi:</strong> {{ do_item.ekspedisi }}</p>
+                          <p><strong>Paket:</strong> {{ do_item.paket }}</p>
+                          <p><strong>Total Harga:</strong> {{ formatRupiah(do_item.totalHarga) }}</p>
+                      </div>
+
+                      <!-- Status Perjalanan -->
+                      <div class="tracking-status-section">
+                          <h5>Status Perjalanan:</h5>
+                          <div class="status-timeline">
+                              <div v-for="status in do_item.status" :key="status.waktu" class="status-item">
+                                  <span class="status-time">{{ formatDateTime(status.waktu) }}</span>
+                                  <span class="status-text">{{ status.keterangan }}</span>
+                              </div>
+                          </div>
+
+                          <!-- Add Status -->
+                          <div class="add-status-form">
+                              <input
+                                  v-model="statusForm[do_item.nomorDO]"
+                                  @keyup.enter="addStatus(do_item.nomorDO)"
+                                  type="text"
+                                  placeholder="Tambah status perjalanan...">
+                              <button @click="addStatus(do_item.nomorDO)" class="btn btn-sm btn-info">Tambah</button>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </section>
+      </div>
+    </script>
+
+    <!-- Template: Modal -->
+    <script type="text/x-template" id="tpl-modal">
+      <div v-if="show" class="modal-overlay" @click.self="close">
+          <div class="modal-content">
+              <h3>⚠️ Konfirmasi Hapus</h3>
+              <p>{{ message }}</p>
+              <div class="modal-actions">
+                  <button @click="executeAction" class="btn btn-danger">{{ actionLabel }}</button>
+                  <button @click="close" class="btn btn-secondary">Batal</button>
+              </div>
+          </div>
+      </div>
+    </script>
+
+    <!-- Vue 3 dan Components Script -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+      const { createApp } = window.Vue;
+
+      // API Service
+      const APIService = {
+        data: null,
+
+        async loadData() {
+          const data = {
+            upbjjList: [
+              { kode: "UT01", nama: "UT Jabodetabek (Jakarta)" },
+              { kode: "UT02", nama: "UT Bandung (Jawa Barat)" },
+              { kode: "UT03", nama: "UT Semarang (Jawa Tengah)" },
+              { kode: "UT04", nama: "UT Surabaya (Jawa Timur)" },
+            ],
+            kategoriList: {
+              UT01: [
+                "Buku Tulis",
+                "Modul Pembelajaran",
+                "Video Tutorial",
+                "Soal Latihan",
+              ],
+              UT02: [
+                "Buku Tulis",
+                "Modul Pembelajaran",
+                "E-Book",
+                "Soal Latihan",
+              ],
+              UT03: [
+                "Modul Pembelajaran",
+                "Video Tutorial",
+                "Workbook",
+                "Soal Latihan",
+              ],
+              UT04: [
+                "Buku Tulis",
+                "Video Tutorial",
+                "Workbook",
+                "Referensi Online",
+              ],
+            },
+            pengirimanList: [
+              { kode: "EXP001", nama: "JNE Express" },
+              { kode: "EXP002", nama: "Pos Indonesia" },
+              { kode: "EXP003", nama: "TIKI" },
+              { kode: "EXP004", nama: "Grab Send" },
+            ],
+            paket: [
+              {
+                kode: "PKT001",
+                nama: "Paket Starter",
+                harga: 250000,
+                items: [
+                  { kode: "STK001", judul: "Modul Matematika Dasar", qty: 1 },
+                  { kode: "STK003", judul: "Soal Latihan Matematika", qty: 2 },
+                ],
+              },
+              {
+                kode: "PKT002",
+                nama: "Paket Standard",
+                harga: 500000,
+                items: [
+                  { kode: "STK001", judul: "Modul Matematika Dasar", qty: 2 },
+                  {
+                    kode: "STK002",
+                    judul: "Video Pembelajaran Aljabar",
+                    qty: 1,
+                  },
+                  { kode: "STK003", judul: "Soal Latihan Matematika", qty: 3 },
+                ],
+              },
+              {
+                kode: "PKT003",
+                nama: "Paket Premium",
+                harga: 1000000,
+                items: [
+                  { kode: "STK001", judul: "Modul Matematika Dasar", qty: 3 },
+                  {
+                    kode: "STK002",
+                    judul: "Video Pembelajaran Aljabar",
+                    qty: 2,
+                  },
+                  { kode: "STK003", judul: "Soal Latihan Matematika", qty: 5 },
+                  { kode: "STK004", judul: "E-Book Kalkulus", qty: 1 },
+                ],
+              },
+            ],
+            stok: [
+              {
+                kode: "STK001",
+                judul: "Modul Matematika Dasar",
+                kategori: "Modul Pembelajaran",
+                upbjj: "UT01",
+                lokasiRak: "A-01-01",
+                harga: 75000,
+                qty: 50,
+                safety: 20,
+                catatanHTML: "<strong>Update:</strong> Edisi terbaru 2024",
+              },
+              {
+                kode: "STK002",
+                judul: "Video Pembelajaran Aljabar",
+                kategori: "Video Tutorial",
+                upbjj: "UT01",
+                lokasiRak: "B-02-03",
+                harga: 150000,
+                qty: 5,
+                safety: 10,
+                catatanHTML: "<em>Format:</em> MP4 HD 1080p",
+              },
+              {
+                kode: "STK003",
+                judul: "Soal Latihan Matematika",
+                kategori: "Soal Latihan",
+                upbjj: "UT02",
+                lokasiRak: "C-03-02",
+                harga: 45000,
+                qty: 100,
+                safety: 30,
+                catatanHTML:
+                  "<strong>Mencakup:</strong> 500+ soal dengan kunci jawaban",
+              },
+              {
+                kode: "STK004",
+                judul: "E-Book Kalkulus",
+                kategori: "E-Book",
+                upbjj: "UT02",
+                lokasiRak: "D-01-05",
+                harga: 120000,
+                qty: 0,
+                safety: 15,
+                catatanHTML:
+                  "<span style='color:red;'>Stok habis, tunggu pengiriman minggu depan</span>",
+              },
+              {
+                kode: "STK005",
+                judul: "Workbook Bahasa Inggris",
+                kategori: "Workbook",
+                upbjj: "UT03",
+                lokasiRak: "A-02-01",
+                harga: 85000,
+                qty: 12,
+                safety: 25,
+                catatanHTML: "",
+              },
+              {
+                kode: "STK006",
+                judul: "Referensi Online Fisika",
+                kategori: "Referensi Online",
+                upbjj: "UT04",
+                lokasiRak: "E-01-03",
+                harga: 200000,
+                qty: 3,
+                safety: 5,
+                catatanHTML:
+                  "<strong>Akses:</strong> Link akses unlimited selama 1 tahun",
+              },
+            ],
+            tracking: [
+              {
+                nomorDO: "DO2024-001",
+                nim: "523456789",
+                nama: "Budi Santoso",
+                ekspedisi: "EXP001",
+                paket: "PKT001",
+                totalHarga: 250000,
+                tglKirim: "2024-11-25",
+                status: [
+                  {
+                    waktu: "2024-11-25T08:30:00",
+                    keterangan: "Paket diterima oleh pengiriman",
+                  },
+                  {
+                    waktu: "2024-11-26T10:15:00",
+                    keterangan: "Paket dalam perjalanan ke tujuan",
+                  },
+                ],
+              },
+              {
+                nomorDO: "DO2024-002",
+                nim: "524567890",
+                nama: "Siti Nurhaliza",
+                ekspedisi: "EXP002",
+                paket: "PKT002",
+                totalHarga: 500000,
+                tglKirim: "2024-11-26",
+                status: [
+                  {
+                    waktu: "2024-11-26T14:20:00",
+                    keterangan: "Paket diterima di gudang utama",
+                  },
+                ],
+              },
+            ],
+          };
+          this.data = data;
+          return data;
+        },
+
+        getData() {
+          return this.data;
+        },
+        getUpbjjList() {
+          return this.data?.upbjjList || [];
+        },
+        getKategoriByUpbjj(kode) {
+          return this.data?.kategoriList[kode] || [];
+        },
+        getStokList() {
+          return this.data?.stok || [];
+        },
+        getPengirimanList() {
+          return this.data?.pengirimanList || [];
+        },
+        getPaketList() {
+          return this.data?.paket || [];
+        },
+        getPaketByKode(kode) {
+          return this.data?.paket.find((p) => p.kode === kode);
+        },
+        getTrackingList() {
+          return this.data?.tracking || [];
+        },
+
+        addStok(stokData) {
+          this.getStokList().push({
+            ...stokData,
+            catatanHTML: stokData.catatanHTML || "",
+          });
+          return true;
+        },
+
+        updateStok(kode, updateData) {
+          const list = this.getStokList();
+          const idx = list.findIndex((s) => s.kode === kode);
+          if (idx !== -1) {
+            list[idx] = { ...list[idx], ...updateData };
+            return true;
+          }
+          return false;
+        },
+
+        deleteStok(kode) {
+          const list = this.getStokList();
+          const idx = list.findIndex((s) => s.kode === kode);
+          if (idx !== -1) {
+            list.splice(idx, 1);
+            return true;
+          }
+          return false;
+        },
+
+        addDO(doData) {
+          this.getTrackingList().push({ ...doData, status: [] });
+          return true;
+        },
+
+        addStatusToDO(nomorDO, status) {
+          const do_item = this.getTrackingList().find(
+            (d) => d.nomorDO === nomorDO
+          );
+          if (do_item) {
+            if (!do_item.status) do_item.status = [];
+            do_item.status.push(status);
+            return true;
+          }
+          return false;
+        },
+
+        generateNomorDO() {
+          const year = new Date().getFullYear();
+          const list = this.getTrackingList();
+          const thisYear = list.filter((d) =>
+            d.nomorDO.includes(year.toString())
+          );
+          const seq = thisYear.length + 1;
+          return `DO${year}-${String(seq).padStart(3, "0")}`;
+        },
+      };
+
+      // Components
+      const StatusBadge = {
+        template: "#tpl-status",
+        props: { status: { type: String, required: true } },
+      };
+
+      const AppModal = {
+        template: "#tpl-modal",
+        data() {
+          return {
+            show: false,
+            message: "",
+            actionLabel: "Hapus",
+            action: null,
+          };
+        },
+        methods: {
+          open(title, message, actionLabel, callback) {
+            this.message = message;
+            this.actionLabel = actionLabel;
+            this.action = callback;
+            this.show = true;
+          },
+          close() {
+            this.show = false;
+            this.action = null;
+          },
+          executeAction() {
+            if (this.action) this.action();
+            this.close();
+          },
+        },
+        mounted() {
+          window.appModal = this;
+        },
+      };
+
+      const StockTable = {
+        template: "#tpl-stock",
+        data() {
+          return {
+            stokList: [],
+            upbjjList: [],
+            kategoriList: {},
+            showForm: false,
+            formMode: "add",
+            formData: {
+              kode: "",
+              judul: "",
+              upbjj: "",
+              kategori: "",
+              lokasiRak: "",
+              harga: 0,
+              qty: 0,
+              safety: 0,
+              catatanHTML: "",
+            },
+            filters: { upbjj: "", kategori: "", status: "" },
+            sortBy: "judul",
+            hoveredRow: null,
+            editingKode: null,
+          };
+        },
+        computed: {
+          filteredKategori() {
+            if (!this.formData.upbjj) return [];
+            return this.kategoriList[this.formData.upbjj] || [];
+          },
+          filteredKategoriList() {
+            if (!this.filters.upbjj) return [];
+            return this.kategoriList[this.filters.upbjj] || [];
+          },
+          filteredAndSortedData() {
+            let result = [...this.stokList];
+            if (this.filters.upbjj)
+              result = result.filter(
+                (item) => item.upbjj === this.filters.upbjj
+              );
+            if (this.filters.kategori)
+              result = result.filter(
+                (item) => item.kategori === this.filters.kategori
+              );
+
+            if (this.filters.status === "menipis") {
+              result = result.filter(
+                (item) => item.qty < item.safety && item.qty > 0
+              );
+            } else if (this.filters.status === "kosong") {
+              result = result.filter((item) => item.qty === 0);
+            } else if (this.filters.status === "aman") {
+              result = result.filter((item) => item.qty >= item.safety);
+            }
+
+            result.sort((a, b) => {
+              if (this.sortBy === "judul")
+                return a.judul.localeCompare(b.judul);
+              if (this.sortBy === "harga") return a.harga - b.harga;
+              if (this.sortBy === "qty") return b.qty - a.qty;
+              return 0;
+            });
+            return result;
+          },
+          totalQty() {
+            return this.filteredAndSortedData.reduce(
+              (sum, item) => sum + item.qty,
+              0
+            );
+          },
+          totalHarga() {
+            return this.filteredAndSortedData.reduce(
+              (sum, item) => sum + item.harga * item.qty,
+              0
+            );
+          },
+        },
+        methods: {
+          formatRupiah(val) {
+            return new Intl.NumberFormat("id-ID", {
+              style: "currency",
+              currency: "IDR",
+              minimumFractionDigits: 0,
+            }).format(val);
+          },
+          stripHTML(html) {
+            const div = document.createElement("div");
+            div.innerHTML = html;
+            return div.textContent || div.innerText || "";
+          },
+          getStockStatus(item) {
+            if (item.qty === 0) return "Kosong";
+            if (item.qty < item.safety) return "Menipis";
+            return "Aman";
+          },
+          openAddForm() {
+            this.formMode = "add";
+            this.resetForm();
+            this.showForm = true;
+          },
+          closeForm() {
+            this.showForm = false;
+            this.resetForm();
+          },
+          resetForm() {
+            this.formData = {
+              kode: "",
+              judul: "",
+              upbjj: "",
+              kategori: "",
+              lokasiRak: "",
+              harga: 0,
+              qty: 0,
+              safety: 0,
+              catatanHTML: "",
+            };
+            this.editingKode = null;
+          },
+          resetKategori() {
+            this.formData.kategori = "";
+          },
+          submitForm() {
+            if (
+              !this.formData.kode ||
+              !this.formData.judul ||
+              !this.formData.upbjj ||
+              !this.formData.kategori
+            ) {
+              alert("Semua field wajib diisi!");
+              return;
+            }
+            if (this.formMode === "add") {
+              if (this.stokList.some((s) => s.kode === this.formData.kode)) {
+                alert("Kode stok sudah ada!");
+                return;
+              }
+              APIService.addStok({ ...this.formData });
+            } else {
+              APIService.updateStok(this.editingKode, { ...this.formData });
+            }
+            this.stokList = APIService.getStokList();
+            this.closeForm();
+          },
+          editStok(item) {
+            this.formMode = "edit";
+            this.editingKode = item.kode;
+            this.formData = { ...item };
+            this.showForm = true;
+          },
+          deleteStok(item) {
+            window.appModal.open(
+              "Konfirmasi Hapus",
+              `Apakah Anda yakin ingin menghapus stok "${item.judul}"?`,
+              "Hapus",
+              () => {
+                APIService.deleteStok(item.kode);
+                this.stokList = APIService.getStokList();
+              }
+            );
+          },
+          resetFilters() {
+            this.filters = { upbjj: "", kategori: "", status: "" };
+            this.sortBy = "judul";
+          },
+        },
+        watch: {
+          filters: { handler() {}, deep: true },
+          formData: { handler() {}, deep: true },
+        },
+        mounted() {
+          this.upbjjList = APIService.getUpbjjList();
+          this.kategoriList = APIService.data.kategoriList;
+          this.stokList = APIService.getStokList();
+        },
+      };
+
+      const DOTracking = {
+        template: "#tpl-tracking",
+        data() {
+          return {
+            trackingTab: "form",
+            pengirimanList: [],
+            paket: [],
+            doList: [],
+            filteredDOList: [],
+            searchQuery: "",
+            doForm: {
+              nomorDO: "",
+              nim: "",
+              nama: "",
+              ekspedisi: "",
+              paket: "",
+              totalHarga: "Rp 0",
+              tglKirim: "",
+            },
+            currentPackageItems: [],
+            statusForm: {},
+          };
+        },
+        methods: {
+          formatRupiah(val) {
+            return new Intl.NumberFormat("id-ID", {
+              style: "currency",
+              currency: "IDR",
+              minimumFractionDigits: 0,
+            }).format(val);
+          },
+          formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString("id-ID", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            });
+          },
+          formatDateTime(dateStr) {
+            const date = new Date(dateStr);
+            const time = date.toLocaleTimeString("id-ID", {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            const dateStr2 = date.toLocaleDateString("id-ID", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            });
+            return `${dateStr2} ${time}`;
+          },
+          updatePaketInfo() {
+            if (!this.doForm.paket) {
+              this.currentPackageItems = [];
+              this.doForm.totalHarga = "Rp 0";
+              return;
+            }
+            const p = this.paket.find((x) => x.kode === this.doForm.paket);
+            if (p) {
+              this.currentPackageItems = p.items;
+              this.doForm.totalHarga = this.formatRupiah(p.harga);
+            }
+          },
+          generateNomorDO() {
+            return APIService.generateNomorDO();
+          },
+          resetDOForm() {
+            this.doForm = {
+              nomorDO: "",
+              nim: "",
+              nama: "",
+              ekspedisi: "",
+              paket: "",
+              totalHarga: "Rp 0",
+              tglKirim: "",
+            };
+            this.currentPackageItems = [];
+            this.doForm.nomorDO = this.generateNomorDO();
+          },
+          submitDO() {
+            if (
+              !this.doForm.nim ||
+              !this.doForm.nama ||
+              !this.doForm.ekspedisi ||
+              !this.doForm.paket
+            ) {
+              alert("Semua field wajib diisi!");
+              return;
+            }
+            const p = this.paket.find((x) => x.kode === this.doForm.paket);
+            APIService.addDO({
+              nomorDO: this.doForm.nomorDO,
+              nim: this.doForm.nim,
+              nama: this.doForm.nama,
+              ekspedisi: this.doForm.ekspedisi,
+              paket: this.doForm.paket,
+              totalHarga: p.harga,
+              tglKirim: this.doForm.tglKirim,
+              status: [
+                {
+                  waktu: new Date().toISOString(),
+                  keterangan: "Delivery Order dibuat",
+                },
+              ],
+            });
+            this.doList = APIService.getTrackingList();
+            this.filteredDOList = [...this.doList];
+            this.resetDOForm();
+            alert("Delivery Order berhasil dibuat!");
+            this.trackingTab = "list";
+          },
+          searchDO() {
+            if (!this.searchQuery.trim()) {
+              this.filteredDOList = [...this.doList];
+              return;
+            }
+            const q = this.searchQuery.toLowerCase();
+            this.filteredDOList = this.doList.filter(
+              (d) =>
+                d.nomorDO.toLowerCase().includes(q) ||
+                d.nim.toLowerCase().includes(q)
+            );
+          },
+          resetSearch() {
+            this.searchQuery = "";
+            this.filteredDOList = [...this.doList];
+          },
+          addStatus(nomorDO) {
+            const ket = this.statusForm[nomorDO];
+            if (!ket || !ket.trim()) {
+              alert("Keterangan status tidak boleh kosong!");
+              return;
+            }
+            APIService.addStatusToDO(nomorDO, {
+              waktu: new Date().toISOString(),
+              keterangan: ket.trim(),
+            });
+            this.doList = APIService.getTrackingList();
+            this.filteredDOList = [...this.doList];
+            this.statusForm[nomorDO] = "";
+          },
+        },
+        watch: {
+          trackingTab(newVal) {
+            if (newVal === "list") this.filteredDOList = [...this.doList];
+          },
+        },
+        mounted() {
+          this.pengirimanList = APIService.getPengirimanList();
+          this.paket = APIService.getPaketList();
+          this.doList = APIService.getTrackingList();
+          this.filteredDOList = [...this.doList];
+          this.doForm.nomorDO = this.generateNomorDO();
+          this.doList.forEach((d) => this.$set(this.statusForm, d.nomorDO, ""));
+        },
+      };
+
+      // Create App
+      const app = createApp({
+        data() {
+          return { currentTab: "stok" };
+        },
+        mounted() {
+          console.log("✅ Vue.js Application berhasil dimuat!");
+        },
+      });
+
+      app.component("status-badge", StatusBadge);
+      app.component("app-modal", AppModal);
+      app.component("stock-table", StockTable);
+      app.component("do-tracking", DOTracking);
+
+      APIService.loadData().then(() => {
+        app.mount("#app");
+      });
+    </script>
+  </body>
+</html>
